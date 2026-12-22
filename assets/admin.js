@@ -834,20 +834,31 @@
     function showDiff(res) {
       const parts = [];
       const sec = (title, n, ...kids) => el('section', { class: 'sync-sec' }, el('h3', {}, title + ' ', el('span', { class: 'muted', text: n })), ...kids);
+      // «для всех в разделе»: один выбор — во все строки раздела (потом любую строку можно поменять отдельно)
+      const allFor = (sels, opts) => {
+        const list = sels.filter(Boolean);
+        if (list.length < 2) return null;
+        const a = el('select', { 'aria-label': 'Для всех в разделе' }, el('option', { value: '', text: 'Выбрать для всех (' + list.length + ')…' }),
+          ...opts.map(([v, t]) => el('option', { value: v, text: t })));
+        a.addEventListener('change', () => { if (a.value) list.forEach(s => { s.value = a.value; }); });
+        return el('div', { class: 'sync-all' }, el('span', { class: 'muted small', text: 'Всем в разделе:' }), a);
+      };
       parts.push(el('p', { class: 'muted small', text: 'Без изменений: ' + res.same + '.' }));
-      const mvSel = res.moved.map(m => el('select', {}, el('option', { value: 'with', text: 'Вещи едут с ним' }), el('option', { value: 'stay', text: 'Вещи остаются у старого стола' })));
-      if (res.moved.length) parts.push(sec('Переехали', res.moved.length, el('table', {}, el('tbody', {}, ...res.moved.map((m, i) => el('tr', {},
+      const MV = [['with', 'Вещи едут с ним'], ['stay', 'Вещи остаются у старого стола'], ['stock', 'Вещи сданы на склад']];
+      const mvSel = res.moved.map(m => el('select', {}, ...MV.map(([v, t]) => el('option', { value: v, text: t }))));
+      if (res.moved.length) parts.push(sec('Переехали', res.moved.length, allFor(res.moved.map((m, i) => m.items ? mvSel[i] : null), MV), el('table', {}, el('tbody', {}, ...res.moved.map((m, i) => el('tr', {},
         el('td', {}, el('b', { text: m.fio || m.login }), el('div', { class: 'muted small', text: m.login })),
         el('td', { text: placeTxt(m.from) + ' → ' + placeTxt(m.to) }),
         el('td', { text: m.items ? 'вещей: ' + m.items : 'вещей нет' }),
         el('td', {}, m.items ? mvSel[i] : null)))))));
       const loud = res.added.filter(a => !a.quiet);
       if (loud.length) parts.push(sec('Новые на карте — закрепим за местом', loud.length, el('p', { class: 'muted small', text: loud.map(a => (a.fio || a.login) + ' — ' + placeTxt(a.to)).join('; ') })));
-      const goneSel = res.gone.map(g => el('select', {},
-        el('option', { value: 'keep', text: 'Не трогать' }), el('option', { value: 'free', text: 'Освободить место, вещи оставить за ним' }),
-        el('option', { value: 'desk', text: 'Вещи оставить у стола (свободное место)' }), el('option', { value: 'stock', text: 'Вещи вернуть на склад' })));
+      const GONE = [['keep', 'Не трогать'], ['free', 'Освободить место, вещи оставить за ним'],
+        ['desk', 'Вещи оставить у стола (свободное место)'], ['stock', 'Вещи сданы — вернуть на склад']];
+      const goneSel = res.gone.map(g => el('select', {}, ...GONE.map(([v, t]) => el('option', { value: v, text: t }))));
       if (res.gone.length) parts.push(sec('Нет на карте офиса', res.gone.length,
         el('p', { class: 'muted small', text: 'Уволился, ушёл в декрет, переехал в другой офис или работает удалённо. Проверьте и выберите, что сделать.' }),
+        allFor(goneSel, GONE),
         el('table', {}, el('tbody', {}, ...res.gone.map((g, i) => el('tr', {},
           el('td', {}, el('b', { text: g.login })), el('td', { text: placeTxt(g.place) }),
           el('td', { text: g.items ? 'вещей: ' + g.items : 'вещей нет' }), el('td', {}, goneSel[i])))))));

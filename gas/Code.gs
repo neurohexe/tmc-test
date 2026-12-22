@@ -6115,7 +6115,7 @@ function seatSyncPreview_(rows) {
 }
 
 /**
- * Применить решения: b = {renamed:[{from,to}], moved:[{login, oldLogin, to, items:'with'|'stay'}],
+ * Применить решения: b = {renamed:[{from,to}], moved:[{login, oldLogin, to, items:'with'|'stay'|'stock'}],
  *   added:[{login, to}], gone:[{login, act:'keep'|'free'|'stock'|'desk'}]}
  */
 function seatSyncApply_(b, by) {
@@ -6141,10 +6141,12 @@ function seatSyncApply_(b, by) {
 
   // 2) переехали
   (b.moved || []).forEach(x => {
-    if (x.items === 'stay') {
+    if (x.items === 'stay' || x.items === 'stock') {
+      // stay — вещи остаются у старого стола; stock — сданы на склад (остаток склада растёт)
       const items = activeItemsOf_(x.login);
-      if (items.length) issuedChange_({ login: x.login, reason: 'Сверка с картой: переехал, вещи остались у стола',
-        items: items.map(r => ({ row: r.row, item: r.item, fate: 'desk' })) }, by);
+      if (items.length) issuedChange_({ login: x.login,
+        reason: x.items === 'stock' ? 'Сверка с картой: переехал, вещи сданы на склад' : 'Сверка с картой: переехал, вещи остались у стола',
+        items: items.map(r => ({ row: r.row, item: r.item, fate: x.items === 'stock' ? 'stock' : 'desk' })) }, by);
       setSeat_(x.login, x.to, 'сверка с картой');
     } else {
       updateEmployeePlace_(x.login, x.to);

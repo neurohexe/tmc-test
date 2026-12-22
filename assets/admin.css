@@ -277,3 +277,7 @@ dialog.sheet.wide { width: min(980px, 96vw); }
 
 /* Загрузка из файла: «Записать отмеченные» — сверху, прилипает при прокрутке */
 .import-bar { position: sticky; top: 0; z-index: 5; background: var(--paper); padding: 10px 0; margin-bottom: 8px; border-bottom: 1px solid var(--line); }
+
+/* Сверка с картой: выбор для всего раздела */
+.sync-all { display: flex; align-items: center; gap: 10px; margin: 4px 0 10px; }
+.sync-all select { width: auto; min-width: 280px; }
