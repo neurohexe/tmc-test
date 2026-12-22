@@ -7,6 +7,6 @@ window.OFFICES = [
     id: 'test',
     name: 'ТМЦ — тестовый стенд',
     hub: true,
-    api: 'ВСТАВЬТЕ ССЫЛКУ /exec'
+    api: 'https://script.google.com/macros/s/AKfycbze6s_1qZP3U24ZDUCfaY4b_x4cC7a7yVORgSSmTLncNHGMbhSxD7zKFams_ZvCX6_uJw/exec'
   }
 ];
