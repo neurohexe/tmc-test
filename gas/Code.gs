@@ -4920,11 +4920,18 @@ function officeMapPlace_(d) {
 }
 
 /** В каком кабинете стоит стол по карте ('' — не знаем). */
+let seatRoomCache_ = null;
 function roomOfDesk_(desk) {
+  if (!desk) return '';
   const map = officeMap_();
-  if (!map || !desk) return '';
-  const x = map.find(m => m.desk && normalize_(m.desk) === normalize_(desk));
-  return x ? x.room : '';
+  const x = map && map.find(m => m.desk && normalize_(m.desk) === normalize_(desk));
+  if (x && x.room) return x.room;
+  // нет в «Местах» — берём кабинет из «Рабочих мест» (его приносит сверка с картой)
+  if (!seatRoomCache_) {
+    seatRoomCache_ = {};
+    try { readSeats_().forEach(s => { if (s.desk && s.room) seatRoomCache_[normalize_(s.desk)] = s.room; }); } catch (e) { /* листа нет */ }
+  }
+  return seatRoomCache_[normalize_(desk)] || '';
 }
 
 /** Этажи для кнопок: из «Мест», иначе 1…число этажей офиса. */
@@ -5220,6 +5227,7 @@ function setSeatsMany_(list, src) {
     sh.getRange(2, 1 + colOffset_('SEATS') + ci_('SEATS', 'Кабинет'), vals.length, 2).setNumberFormat('@');
     sh.getRange(2, 1 + colOffset_('SEATS'), vals.length, HEADERS.SEATS.length).setValues(vals);
   }
+  seatRoomCache_ = null;
   return n;
 }
 
@@ -5532,7 +5540,7 @@ function useOffice_(office) {
   const o = typeof office === 'string' ? officeByCode_(office) : office;
   if (CUR_OFFICE_ && o && CUR_OFFICE_.code === o.code) return o;
   CUR_OFFICE_ = o || null;
-  officeMapCache_ = null;
+  officeMapCache_ = null; seatRoomCache_ = null;
   trackerCatalogCache_ = null;
   roomColumnChecked_ = false;
   return o;
@@ -6103,7 +6111,13 @@ function seatSyncPreview_(rows) {
     if (normalize_(o.login) !== p.login) res.renamed.push({ from: o.login, to: p.login, fio: p.fio });
     const cur = o.seat || o.itemPlace;
     const to = { floor: p.floor, room: p.room, desk: p.desk };
-    if (cur && eq(cur, to)) { res.same++; if (!o.seat) res.added.push({ login: p.login, fio: p.fio, to, quiet: true }); return; }
+    if (cur && eq(cur, to)) {
+      res.same++;
+      // тот же стол: закрепить, если ещё не закреплён, или дописать кабинет с карты (тихо, без вопросов)
+      const roomNew = normalize_(to.room) && normalize_(o.seat && o.seat.room) !== normalize_(to.room);
+      if (!o.seat || roomNew) res.added.push({ login: p.login, fio: p.fio, to, quiet: true });
+      return;
+    }
     if (!cur) { res.added.push({ login: p.login, fio: p.fio, to }); return; }
     res.moved.push({ login: p.login, fio: p.fio, from: cur, to, items: o.items, oldLogin: o.login });
   });
