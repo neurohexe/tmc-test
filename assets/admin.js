@@ -1278,19 +1278,57 @@
         toast(res.message); route();
       }
     }));
+    // По зонам: этажи раскрываются; внутри — зона (стол/помещение) одной ячейкой на все её позиции
+    const FKEY = 'tmc_furn_floor';
+    let fSel = store.get(FKEY);
+    if (fSel == null || (fSel !== 'all' && floors.indexOf(fSel) < 0)) fSel = 'all';
+    const openFl = {};
+    const zonesBox = el('div');
+    const qtyOf = list => list.reduce((a, r) => a + (Number(r['Количество']) || 0), 0);
+    const zoneCmp = (a, b) => String(a).localeCompare(String(b), 'ru', { numeric: true });
+    const fPill = (text, on, n, fn) => el('button', { type: 'button', class: 'pill' + (on ? ' on' : ''), onclick: fn },
+      text, n != null ? el('small', { text: ' ' + n }) : null);
+    const fStat = (label, n) => el('span', { class: 'room-stat' }, el('span', { class: 'muted small', text: label }), el('b', { text: n }));
+    function drawZones() {
+      const bar = el('div', { class: 'pill-bar' }, el('span', { class: 'pill-label', text: 'Этаж' }),
+        fPill('Все', fSel === 'all', qtyOf(rows), () => { fSel = 'all'; store.set(FKEY, fSel); drawZones(); }),
+        ...floors.map(f => fPill(f + ' этаж', fSel === f, qtyOf(byFloor[f]), () => { fSel = f; store.set(FKEY, fSel); drawZones(); })));
+      const blocks = floors.filter(f => fSel === 'all' || f === fSel).map(f => {
+        const list = byFloor[f];
+        const zones = {};
+        list.forEach(r => { const z = r['Помещение / зона'] || '—'; (zones[z] = zones[z] || []).push(r); });
+        const names = Object.keys(zones).sort(zoneCmp);
+        const open = fSel !== 'all' || !!openFl[f];
+        const box = el('section', { class: 'room-box' + (open ? ' open' : '') },
+          el('button', { type: 'button', class: 'room-head', onclick: () => { openFl[f] = !open; drawZones(); } },
+            el('b', { class: 'room-title', text: f + ' этаж' }),
+            fStat('Мест', names.length), fStat('Позиций', list.length), fStat('Штук', qtyOf(list)),
+            el('span', { class: 'room-toggle', text: open ? 'Свернуть' : 'Раскрыть' })));
+        if (open) {
+          const tb = el('tbody');
+          names.forEach(z => zones[z].forEach((r, i) => {
+            const tr = el('tr', { class: i === 0 ? 'grp-start' : '' });
+            if (i === 0) tr.append(el('td', { class: 'grp', style: 'white-space:nowrap', rowspan: zones[z].length, text: z }));
+            tr.append(el('td', {}, el('b', { text: r['Позиция'] })), el('td', { class: 'n', text: String(r['Количество']) }),
+              el('td', { class: 'muted', text: r['Комментарий'] }),
+              el('td', {}, el('button', { class: 'link', type: 'button', text: 'Переместить', onclick: () => openMove(rows.indexOf(r)) })));
+            tb.append(tr);
+          }));
+          box.append(el('div', { class: 'table-wrap', style: 'border:0;border-top:1px solid var(--line);border-radius:0' }, el('table', { class: 'issued-grp' },
+            el('thead', {}, el('tr', {}, el('th', { text: 'Помещение / зона' }), el('th', { text: 'Позиция' }), el('th', { class: 'n', text: 'Кол-во' }), el('th', { text: 'Комментарий' }), el('th', {}))),
+            tb)));
+        }
+        return box;
+      });
+      zonesBox.replaceChildren(bar, ...blocks);
+    }
+    drawZones();
+
     main.replaceChildren(
       head('Мебель по местам', 'Что стоит на этажах и в общих зонах офиса и ни за кем не числится.', clearBtn, moveBtn, opBtn),
       rows.length ? el('div', {},
         el('h2', { style: 'margin-bottom:10px', text: 'По офису' }), summary,
-        el('h2', { style: 'margin-bottom:10px', text: 'По зонам' }),
-        el('div', { class: 'table-wrap' }, el('table', {},
-          el('thead', {}, el('tr', {}, el('th', { text: 'Помещение / зона' }), el('th', { text: 'Позиция' }), el('th', { class: 'n', text: 'Кол-во' }), el('th', { text: 'Комментарий' }), el('th', {}))),
-          el('tbody', {}, ...floors.flatMap(f => [
-            el('tr', { class: 'floor-head' }, el('td', { colspan: 5, text: 'Этаж ' + f })),
-            ...byFloor[f].map(r => el('tr', {}, el('td', { text: r['Помещение / зона'] || '—' }), el('td', {}, el('b', { text: r['Позиция'] })),
-              el('td', { class: 'n', text: String(r['Количество']) }), el('td', { class: 'muted', text: r['Комментарий'] }),
-              el('td', {}, el('button', { class: 'link', type: 'button', text: 'Переместить', onclick: () => openMove(rows.indexOf(r)) }))))
-          ])))))
+        el('h2', { style: 'margin-bottom:10px', text: 'По зонам' }), zonesBox)
         : empty('Пока ничего не расставлено. Нажмите «Расставить по этажам».'));
   }
 
