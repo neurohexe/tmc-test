@@ -964,7 +964,7 @@
       if (roomSel !== 'all' && roomList.indexOf(roomSel) < 0) roomSel = 'all';
       const roomBar = floorSel === 'all' ? null : el('div', { class: 'pill-bar' }, el('span', { class: 'pill-label', text: 'Кабинет' }),
         pill('Все', roomSel === 'all', null, () => { roomSel = 'all'; render(); }),
-        ...roomList.map(rm => pill(rm || 'Без кабинета', roomSel === rm, null, () => { roomSel = rm; render(); })));
+        ...roomList.map(rm => pill(rm || 'Коворкинг', roomSel === rm, null, () => { roomSel = rm; render(); })));
 
       const out = [floorBar, roomBar];
       let nRooms = 0, nItems = 0; const people = new Set();
@@ -982,7 +982,7 @@
           groups.forEach(g => { if (g.login !== '-') people.add(g.login.toLowerCase()); });
           const id = f + '|' + rm;
           const open = id in openState ? openState[id] : (floorSel !== 'all' || roomSel !== 'all' || !!q.value.trim());
-          const title = rm ? (desks ? 'Кабинет ' : 'Кабинет ') + rm : 'Кабинет не указан';
+          const title = rm ? 'Кабинет ' + rm : 'Коворкинг';   // столы без кабинета — открытая зона
           const nPeople = groups.filter(g => g.login !== '-').length;
           const stat = (label, n) => el('span', { class: 'room-stat' }, el('span', { class: 'muted small', text: label }), el('b', { text: n }));
           const box = el('section', { class: 'room-box' + (open ? ' open' : '') },
