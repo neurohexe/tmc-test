@@ -376,9 +376,11 @@
         if (!jobs.length) { setStatus('Не отмечено ни одной строки.', true); return; }
         commit(jobs, () => previewBox.classList.add('hidden'));
       });
-      previewBox.replaceChildren(...blocks,
-        el('div', { class: 'toolbar', style: 'justify-content:space-between' },
-          el('span', { class: 'muted small', text: 'Строк: ' + total + '. С замечаниями: ' + warn + '. Не отмечены (нет главного поля): ' + off + ' — допишите и отметьте вручную.' }), btn));
+      // кнопка — сверху и не уезжает при прокрутке длинного списка
+      previewBox.replaceChildren(
+        el('div', { class: 'toolbar import-bar', style: 'justify-content:space-between' },
+          el('span', { class: 'muted small', text: 'Строк: ' + total + '. С замечаниями: ' + warn + '. Не отмечены (нет главного поля): ' + off + ' — допишите и отметьте вручную.' }), btn),
+        ...blocks);
       previewBox.classList.remove('hidden');
       setStatus(leftovers ? 'Ниже строки без названия, этажа или логина — допишите, отметьте и запишите.' : 'Проверьте данные. Ячейки можно исправить прямо в таблице.');
     }

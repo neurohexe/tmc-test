@@ -274,3 +274,6 @@ tr.focus-row td { background: var(--warn-soft); }
 .sync-sec table { width: 100%; }
 .sync-sec td { padding: 6px 8px; border-top: 1px solid var(--line); vertical-align: top; font-size: 14px; }
 dialog.sheet.wide { width: min(980px, 96vw); }
+
+/* Загрузка из файла: «Записать отмеченные» — сверху, прилипает при прокрутке */
+.import-bar { position: sticky; top: 0; z-index: 5; background: var(--paper); padding: 10px 0; margin-bottom: 8px; border-bottom: 1px solid var(--line); }
