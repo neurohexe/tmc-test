@@ -1308,13 +1308,13 @@
           const tb = el('tbody');
           names.forEach(z => zones[z].forEach((r, i) => {
             const tr = el('tr', { class: i === 0 ? 'grp-start' : '' });
-            if (i === 0) tr.append(el('td', { class: 'grp', style: 'white-space:nowrap', rowspan: zones[z].length, text: z }));
+            if (i === 0) tr.append(el('td', { class: 'grp', rowspan: zones[z].length, text: z }));
             tr.append(el('td', {}, el('b', { text: r['Позиция'] })), el('td', { class: 'n', text: String(r['Количество']) }),
-              el('td', { class: 'muted', text: r['Комментарий'] }),
+              el('td', { class: 'muted furn-c', title: r['Комментарий'] || '', text: r['Комментарий'] }),
               el('td', {}, el('button', { class: 'link', type: 'button', text: 'Переместить', onclick: () => openMove(rows.indexOf(r)) })));
             tb.append(tr);
           }));
-          box.append(el('div', { class: 'table-wrap', style: 'border:0;border-top:1px solid var(--line);border-radius:0' }, el('table', { class: 'issued-grp' },
+          box.append(el('div', { class: 'table-wrap', style: 'border:0;border-top:1px solid var(--line);border-radius:0' }, el('table', { class: 'issued-grp furn-grp' },
             el('thead', {}, el('tr', {}, el('th', { text: 'Помещение / зона' }), el('th', { text: 'Позиция' }), el('th', { class: 'n', text: 'Кол-во' }), el('th', { text: 'Комментарий' }), el('th', {}))),
             tb)));
         }
