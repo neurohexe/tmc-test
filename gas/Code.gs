@@ -6228,3 +6228,20 @@ function mailCodeLogin_(b) {
            name, email, role: me.role, roleLabel: ROLE_LABELS[me.role], offices: officesInfo_(codes) };
 }
 
+
+// ===================== Тестовый стенд: разовая настройка =====================
+/** Запустить один раз из редактора: офисы как в рабочей системе, адрес веб-приложения, ключ Трекера, код владельца. */
+function testStandSetup() {
+  const URL = 'https://script.google.com/macros/s/AKfycbze6s_1qZP3U24ZDUCfaY4b_x4cC7a7yVORgSSmTLncNHGMbhSxD7zKFams_ZvCX6_uJw/exec';
+  useOffice_(null);
+  setSetting_('URL веб-приложения', URL);
+  if (!String(getSetting_('Название офиса') || '').trim()) setSetting_('Название офиса', 'Большой Алматинский Офис');
+  const have = listOffices_();
+  [['Silk Road', 'SR', 'Silk Road'], ['Красный Гранат', 'KG', 'Красный Гранат']].forEach(([name, prefix, tracker]) => {
+    if (!have.some(o => o.name === name)) console.log(addOffice_({ name, prefix, tracker }).message);
+  });
+  officesCache_ = null;
+  console.log('Офисы: ' + listOffices_().map(o => o.name + ' [' + o.tracker + ']').join('; '));
+  trackerSetup();
+  issueOwnerCode();
+}
