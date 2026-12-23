@@ -290,3 +290,16 @@ table.issued-grp.furn-grp th:nth-child(3) { width: 90px; }
 table.issued-grp.furn-grp th:nth-child(4) { width: 200px; }
 table.issued-grp.furn-grp th:nth-child(5) { width: 140px; }
 table.issued-grp.furn-grp td.furn-c { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ---------- Телефон: шапка в две строки, разделы плитками вместо прокрутки вбок ---------- */
+@media (max-width: 560px) {
+  .bar { display: grid; grid-template-columns: auto 1fr auto; grid-template-areas: "brand . user" "office office office"; gap: 10px 12px; }
+  .bar > .brand { grid-area: brand; }
+  .bar-user { grid-area: user; }
+  .bar-office { grid-area: office; width: 100%; }
+  .bar-office strong, .bar-office select { width: 100%; max-width: none; }
+  .tabs { flex-wrap: wrap; overflow: visible; gap: 6px; padding: 8px 12px 10px; }
+  .tabs button { border: 1px solid var(--line); border-radius: 999px; padding: 5px 11px; font-size: 13.5px; background: var(--paper); color: var(--ink); }
+  .tabs button[aria-current=page] { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .tabs button[aria-current=page] .count:not(:empty) { background: var(--tag); color: var(--ink); }
+}
